@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK 3 Lesson 10 Learning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', 'Noto+Sans+SC', sans-serif; background-color: #f8fafc; }
+        .chinese-text { font-family: 'Noto+Sans+SC', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .flashcard { perspective: 1000px; height: 350px; }
+        .flashcard-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 1.5rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+        .flashcard-back { transform: rotateY(180deg); background-color: white; }
+        .flashcard-front { background-color: white; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white min-h-screen shadow-xl rounded-3xl overflow-hidden flex flex-col border border-gray-100">
+        <!-- Header -->
+        <header class="text-center p-8 bg-white border-b border-gray-100">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">第十课：数学比历史难多了</h1>
+            <p class="text-blue-600 font-semibold italic">Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz</p>
+            <div class="h-1.5 w-24 bg-blue-500 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="flex flex-wrap justify-center gap-2 p-4 bg-gray-50 border-b border-gray-100">
+            <button onclick="showTab('vocab')" class="nav-btn bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <i class="fas fa-book"></i> So'zlar
+            </button>
+            <button onclick="showTab('vquiz')" class="nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200">
+                <i class="fas fa-brain"></i> Leksika Test
+            </button>
+            <button onclick="showTab('dialogue')" class="nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200">
+                <i class="fas fa-comments"></i> Dialoglar
+            </button>
+            <button onclick="showTab('grammar')" class="nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200">
+                <i class="fas fa-graduation-cap"></i> Grammatika
+            </button>
+            <button onclick="showTab('gquiz')" class="nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200">
+                <i class="fas fa-pencil-alt"></i> Gram. Test
+            </button>
+            <button onclick="showTab('practice')" class="nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200">
+                <i class="fas fa-tasks"></i> Mashqlar
+            </button>
+        </nav>
+
+        <!-- Content Area -->
+        <main class="flex-grow p-6">
+            
+            <!-- VOCABULARY TAB -->
+            <section id="vocab" class="tab-content active text-center">
+                <div class="flex flex-col items-center">
+                    <div id="flashcard" class="flashcard w-full max-w-sm mb-8 cursor-pointer" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner">
+                            <!-- Front -->
+                            <div class="flashcard-front">
+                                <h2 id="card-hz" class="text-6xl font-bold text-gray-800 mb-4 chinese-text">个子</h2>
+                                <p id="card-py" class="text-2xl text-blue-500 font-medium italic">gèzi</p>
+                            </div>
+                            <!-- Back -->
+                            <div class="flashcard-back p-8 text-center">
+                                <div class="mb-4">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Uzbek</p>
+                                    <p id="card-uz" class="text-2xl text-gray-800 font-semibold">bo'y</p>
+                                </div>
+                                <div class="mb-4">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Russian</p>
+                                    <p id="card-ru" class="text-lg text-gray-600">рост</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">English</p>
+                                    <p id="card-en" class="text-lg text-gray-600 italic">height</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-6">
+                        <button onclick="prevCard()" class="w-12 h-12 flex items-center justify-center bg-white shadow-md rounded-full text-gray-600 hover:bg-gray-50 border border-gray-200">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button onclick="speakCurrent()" class="w-16 h-16 flex items-center justify-center bg-blue-600 text-white shadow-lg rounded-full hover:bg-blue-700">
+                            <i class="fas fa-volume-up text-2xl"></i>
+                        </button>
+                        <button onclick="nextCard()" class="w-12 h-12 flex items-center justify-center bg-white shadow-md rounded-full text-gray-600 hover:bg-gray-50 border border-gray-200">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <p id="card-index" class="mt-6 text-gray-400 font-medium">1 / 15</p>
+                </div>
+            </section>
+
+            <!-- VOCAB QUIZ TAB -->
+            <section id="vquiz" class="tab-content max-w-md mx-auto">
+                <div id="quiz-container" class="bg-white p-8 rounded-3xl border border-gray-100">
+                    <div class="flex justify-between items-center mb-8">
+                        <span id="q-progress" class="text-gray-400 font-bold text-sm uppercase">Savol 1/15</span>
+                        <span id="q-score" class="text-blue-600 font-bold">BALL: 0</span>
+                    </div>
+                    <h3 id="q-prompt" class="text-3xl font-bold text-center mb-10 text-gray-800">bo'y</h3>
+                    <div id="q-options" class="grid grid-cols-2 gap-4">
+                        <!-- Options injected via JS -->
+                    </div>
+                </div>
+                <div id="quiz-result" class="hidden text-center bg-white p-12 rounded-3xl border border-gray-100">
+                    <h3 class="text-3xl font-bold mb-4">Ajoyib!</h3>
+                    <p id="final-score" class="text-xl text-gray-600 mb-8">Natija: 0 / 15</p>
+                    <button onclick="resetQuiz()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-blue-700 transition-all">Qaytadan boshlash</button>
+                </div>
+            </section>
+
+            <!-- DIALOGUES TAB -->
+            <section id="dialogue" class="tab-content space-y-8">
+                <!-- Dialogue lists injected via JS -->
+            </section>
+
+            <!-- GRAMMAR TAB -->
+            <section id="grammar" class="tab-content space-y-8">
+                <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                    <h3 class="text-xl font-bold text-blue-800 mb-4 border-b border-blue-200 pb-2">1. Taqqoslash (比较句): A 比 B + Adj + 一点儿/一些/得多/多了</h3>
+                    <p class="text-gray-700 mb-4">Ushbu konstruktsiya narsalar orasidagi farq darajasini bildiradi.</p>
+                    <ul class="space-y-2 text-sm text-gray-600 list-disc list-inside">
+                        <li><strong>一点儿 / 一些</strong>: Farq unchalik katta emas.</li>
+                        <li><strong>得多 / 多了</strong>: Farq juda katta.</li>
+                    </ul>
+                    <div class="mt-4 bg-white p-4 rounded-xl shadow-sm space-y-2 text-gray-800">
+                        <p class="chinese-text">1. 大山比大卫矮<span class="text-red-500 font-bold">一点儿</span>。</p>
+                        <p class="chinese-text">2. 数学比历史难<span class="text-red-500 font-bold">多了</span>。</p>
+                    </div>
+                </div>
+
+                <div class="bg-purple-50 p-6 rounded-2xl border border-purple-100">
+                    <h3 class="text-xl font-bold text-purple-800 mb-4 border-b border-purple-200 pb-2">2. Inkor shakli (否定句): A 没有 B (+ 这么/那么) + Adj</h3>
+                    <p class="text-gray-700 mb-4">"A B-chalik sifat emas" degan ma'noni beradi.</p>
+                    <div class="bg-white p-4 rounded-xl shadow-sm space-y-2 text-gray-800">
+                        <p class="chinese-text">1. 咖啡<span class="text-red-500 font-bold">没有</span>茶好喝。</p>
+                        <p class="chinese-text">2. 他<span class="text-red-500 font-bold">没有</span>我这么高。</p>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 p-6 rounded-2xl border border-green-100">
+                    <h3 class="text-xl font-bold text-green-800 mb-4 border-b border-green-200 pb-2">3. Taxminiy sonlar (概数): 一两个, 三四个...</h3>
+                    <p class="text-gray-700">Ikkita ketma-ket sonni birga qo'llash orqali taxminiy miqdor ifodalanadi.</p>
+                    <div class="mt-4 bg-white p-4 rounded-xl shadow-sm text-gray-800 chinese-text">
+                        我每天学习<span class="text-red-500 font-bold">一两个</span>小时汉语。
+                    </div>
+                </div>
+            </section>
+
+            <!-- GRAMMAR QUIZ TAB -->
+            <section id="gquiz" class="tab-content max-w-md mx-auto">
+                <div id="g-quiz-container" class="bg-white p-8 rounded-3xl border border-gray-100">
+                    <div class="flex justify-between items-center mb-8">
+                        <span id="g-progress" class="text-gray-400 font-bold text-sm uppercase">Test 1/15</span>
+                        <span id="g-score-display" class="text-blue-600 font-bold">BALL: 0</span>
+                    </div>
+                    <h3 id="g-prompt" class="text-2xl font-bold text-center mb-10 text-gray-800 chinese-text leading-relaxed">马可____我高。</h3>
+                    <div id="g-options" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+                </div>
+                <div id="g-result" class="hidden text-center bg-white p-12 rounded-3xl border border-gray-100">
+                    <h3 class="text-3xl font-bold mb-4">Siz yakunladingiz!</h3>
+                    <p id="g-final-score" class="text-xl text-gray-600 mb-8">Natija: 0 / 15</p>
+                    <button onclick="resetGQuiz()" class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-blue-700 transition-all">Qayta urinish</button>
+                </div>
+            </section>
+
+            <!-- PRACTICE TAB -->
+            <section id="practice" class="tab-content max-w-2xl mx-auto space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                    <h3 class="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-check-circle text-green-500"></i> Bo'sh joylarni to'ldiring:
+                    </h3>
+                    <div id="practice-list" class="space-y-8">
+                        <!-- List injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="p-8 text-center border-t border-gray-100 text-gray-400 text-sm bg-gray-50">
+            <p class="mb-1 font-medium">HSK 3 Standard Course - Lesson 10</p>
+            <p>© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
+        </footer>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { hz: "个子", py: "gèzi", uz: "bo'y", ru: "рост", en: "height" },
+            { hz: "矮", py: "ǎi", uz: "past, kalta (bo'yga nisbatan)", ru: "низкий", en: "short" },
+            { hz: "历史", py: "lìshǐ", uz: "tarix", ru: "история", en: "history" },
+            { hz: "体育", py: "tǐyù", uz: "jismoniy tarbiya", ru: "физкультура", en: "PE" },
+            { hz: "数学", py: "shùxué", uz: "matematika", ru: "математика", en: "math" },
+            { hz: "方便", py: "fāngbiàn", uz: "qulay", ru: "удобный", en: "convenient" },
+            { hz: "自行车", py: "zìxíngchē", uz: "velosiped", ru: "велосипед", en: "bicycle" },
+            { hz: "骑", py: "qí", uz: "haydamoq, minmoq (velosiped/ot)", ru: "ездить верхом", en: "to ride" },
+            { hz: "旧", py: "jiù", uz: "eski", ru: "старый", en: "old (for things)" },
+            { hz: "换", py: "huàn", uz: "almashtirmoq", ru: "менять", en: "to change/exchange" },
+            { hz: "地方", py: "dìfang", uz: "joy", ru: "место", en: "place" },
+            { hz: "中介", py: "zhōngjiè", uz: "dallol, vositachi", ru: "посредник", en: "agent/intermediary" },
+            { hz: "主要", py: "zhǔyào", uz: "asosiy", ru: "основной", en: "main/primary" },
+            { hz: "环境", py: "huánjìng", uz: "atrof-muhit", ru: "окружающая среда", en: "environment" },
+            { hz: "附近", py: "fùjìn", uz: "yaqinida", ru: "поблизости", en: "nearby" }
+        ];
+
+        const dialogues = [
+            {
+                title: "1. 在教室 Sinfxonada",
+                content: [
+                    { s: "朋友", t: "大山，你和马可谁个子高？", p: "Dàshān, nǐ hé Mǎkě shéi gèzi gāo?", uz: "Dashan, sen va Markodan qaysi biringiz bo'yingiz baland?", ru: "Дашань, кто выше ростом, ты или Марко?", en: "Dashan, who is taller, you or Marko?" },
+                    { s: "大山", t: "马可比我高，我比马可矮一点儿。", p: "Mǎkě bǐ wǒ gāo, wǒ bǐ Mǎkě ǎi yìdiǎnr.", uz: "Marko mendan baland, men Markodan biroz kaltaman.", ru: "Марко выше меня, я немного ниже его.", en: "Marko is taller than me, I am a bit shorter than him." },
+                    { s: "朋友", t: "那你们谁大？", p: "Nà nǐmen shéi dà?", uz: "Undan kim yoshi kattaroq?", ru: "Тогда кто из вас старше?", en: "Then who is older?" },
+                    { s: "大山", t: "我比马可大两岁。", p: "Wǒ bǐ Mǎkě dà liǎng suì.", uz: "Men Markodan ikki yosh kattaman.", ru: "Я на два года старше Марко.", en: "I am two years older than Marko." },
+                    { s: "朋友", t: "你们谁的汉语说得更好？", p: "Nǐmen shéi de Hànyǔ shuō de gèng hǎo?", uz: "Qaysi biringiz xitoy tilida yaxshoreq gapirasiz?", ru: "Кто из вас лучше говорит по-китайски?", en: "Who speaks Chinese better?" },
+                    { s: "大山", t: "马可比我说得好一些，我的汉语没有他好。", p: "Mǎkě bǐ wǒ shuō de hǎo yìxiē, wǒ de Hànyǔ méiyǒu tā hǎo.", uz: "Marko mendan bir oz yaxshoreq gapiradi, mening xitoy tilim unchalik yaxshi emas.", ru: "Марко говорит немного лучше меня, мой китайский не так хорош, как его.", en: "Marko speaks a bit better than me, my Chinese is not as good as his." }
+                ]
+            },
+            {
+                title: "2. 在教室 Sinfxonada",
+                content: [
+                    { s: "小明", t: "我喜欢历史课、体育课，不喜欢数学课。", p: "Wǒ xǐhuan lìshǐ kè, tǐyù kè, bù xǐhuan shùxué kè.", uz: "Menga tarix va jismoniy tarbiya darslari yoqadi, matematika yoqmaydi.", ru: "Мне нравятся уроки истории и физкультуры, но не нравится математика.", en: "I like history and PE, but I don't like math." },
+                    { s: "同学", t: "为什么？数学也很有意思啊。", p: "Wèishénme? Shùxué yě hěn yǒu yìsi a.", uz: "Nega? Matematika ham juda qiziq-ku.", ru: "Почему? Математика тоже очень интересная.", en: "Why? Math is also very interesting." },
+                    { s: "小明", t: "我觉得数学比历史难多了，我听不懂。", p: "Wǒ juéde shùxué bǐ lìshǐ nánduō le, wǒ tīng bu dòng.", uz: "Menimcha matematika tarixdan ancha qiyinroq, tushunmayapman.", ru: "Я думаю, что математика намного сложнее истории, я не понимаю.", en: "I think math is much harder than history, I don't understand it." },
+                    { s: "同学", t: "别担心，我可以帮你。", p: "Bié dānxīn, wǒ kěyǐ bāng nǐ.", uz: "Xavotir olma, men senga yordam bera olaman.", ru: "Не волнуйся, я могу тебе помочь.", en: "Don't worry, I can help you." },
+                    { s: "小明", t: "好啊，我们每天学多长时间？", p: "Hǎo a, wǒmen měitiān xué duō cháng shíjiān?", uz: "Yaxshi, har kuni qancha vaqt o'qiymiz?", ru: "Хорошо, сколько времени мы будем заниматься каждый день?", en: "Great, how long will we study every day?" },
+                    { s: "同学", t: "一两个小时吧。", p: "Yì-liǎng ge xiǎoshí ba.", uz: "Bir yoki ikki soat.", ru: "Час или два.", en: "Maybe one or two hours." }
+                ]
+            },
+            {
+                title: "3. 在休息室 Dam olish xonasida",
+                content: [
+                    { s: "同事", t: "你最近比以前来得早多了，搬家了？", p: "Nǐ zuìjìn bǐ yǐqián lái de zǎo duō le, bānjiā le?", uz: "Ancha vaqtli kelyapsan, ko'chdingmi?", ru: "Ты приходишь намного раньше. Переехал?", en: "You've been coming much earlier lately. Did you move?" },
+                    { s: "小丽", t: "是啊，我上个月就搬家了，走路二十分钟就到。", p: "Wǒ shàng ge yuè jiù bānjiā le, zǒulù èrshí fēnzhōng jiù dào.", uz: "Piyoda 20 daqiqada yetib kelaman.", ru: "Я переехала в прошлом месяце, пешком всего 20 минут.", en: "I moved last month, it takes just 20 minutes to walk here." },
+                    { s: "小丽", t: "我还打算买辆自行车，骑车七八分钟就能到。", p: "Wǒ hái dǎsuàn mǎi liàng zìxíngchē, qíchē qī-bā fēnzhōng jiù néng dào.", uz: "Velosipedda 7-8 daqiqada kelsam bo'ladi.", ru: "Я планирую купить велосипед, на нем можно доехать за 7-8 минут.", en: "I plan to buy a bicycle, I can get here in 7 or 8 minutes." }
+                ]
+            },
+            {
+                title: "4. 在看房子 Uy ko'rishda",
+                content: [
+                    { s: "大山", t: "这两个地方的房子一样吗？", p: "Zhè liǎng ge dìfang de fángzi yíyàng ma?", uz: "Bu ikki joydagi uylar bir xilmi?", ru: "Дома в этих двух местах одинаковые?", en: "Are the houses in these two places the same?" },
+                    { s: "中介", t: "不一样。学校外边的房子比学校里边的大一些。", p: "Bù yíyàng. Xuéxiào wàibian de fángzi bǐ xuéxiào lǐbian de dà yìxiē.", uz: "Maktab tashqarisidagisi bir oz kattaroq.", ru: "Нет. Дома за пределами школы немного больше.", en: "No. Houses outside the school are a bit larger." },
+                    { s: "中介", t: "学校里边比学校外边方便，附近有三四个车站。", p: "Xuéxiào lǐbian bǐ xuéxiào wàibian fāngbiàn, fùjìn yǒu sān-sì ge chēzhàn.", uz: "Yaqinida 3-4 ta bekat bor.", ru: "Внутри школы удобнее, поблизости есть три-четыре остановки.", en: "Inside is more convenient, there are 3-4 stations nearby." }
+                ]
+            }
+        ];
+
+        const grammarQuiz = [
+            { q: "马可____我高。", options: ["比", "没有", "一些"], correct: "比" },
+            { q: "我比马可矮____。", options: ["一点儿", "比较", "这么"], correct: "一点儿" },
+            { q: "我____马可大两岁。", options: ["比", "很", "太"], correct: "比" },
+            { q: "我的汉语____他好。", options: ["比", "没有", "一点儿"], correct: "没有" },
+            { q: "数学比历史难____。", options: ["多了", "多一点儿", "一些"], correct: "多了" },
+            { q: "咖啡没有茶____。", options: ["好喝", "比好喝", "一点儿"], correct: "好喝" },
+            { q: "他____我这么高。", options: ["没有", "比", "多了"], correct: "没有" },
+            { q: "学校里边的房子没有学校外边的那么____。", options: ["安静", "方便", "多"], correct: "安静" },
+            { q: "我每天学习____小时汉语。", options: ["一两个", "一二个", "三二个"], correct: "一两个" },
+            { q: "你都喝了____杯咖啡了。", options: ["三四", "三和四", "四三"], correct: "三四" },
+            { q: "我上个月就搬家了，走路____二十分钟就到。", options: ["要", "就", "到"], correct: "就" },
+            { q: "我还打算____一辆自行车。", options: ["买", "骑", "换"], correct: "买" },
+            { q: "那辆自行车太____了，我要换一辆。", options: ["旧", "新", "方便"], correct: "旧" },
+            { q: "学校里边比学校外边____。", options: ["方便", "安静", "主要"], correct: "方便" },
+            { q: "附近有____个车站。", options: ["三四个", "三四", "三和四"], correct: "三四个" }
+        ];
+
+        const fillInBlanks = [
+            { text: "我____比他高一点儿。", options: ["个子", "体育", "旧"], correct: "个子" },
+            { text: "我每天____车来学校。", options: ["骑", "换", "个子"], correct: "骑" },
+            { text: "我最喜欢____课，多有意思啊。", options: ["体育", "数学", "环境"], correct: "体育" },
+            { text: "我喜欢住在这儿，主要是觉得这儿很____。", options: ["安静", "旧", "方便"], correct: "安静" },
+            { text: "这条裤子太____了，再买一条吧。", options: ["旧", "个子", "安静"], correct: "旧" },
+            { text: "我想____这辆旧自行车。", options: ["换", "骑", "附近"], correct: "换" },
+            { text: "学校____有三四个车站。", options: ["附近", "环境", "数学"], correct: "附近" },
+            { text: "哪种环境更____一些？", options: ["安静", "旧", "方便"], correct: "安静" },
+            { text: "我觉得数学比历史____多了。", options: ["难", "好", "方便"], correct: "难" },
+            { text: "马可比我____两岁。", options: ["大", "高", "换"], correct: "大" },
+            { text: "我打算买辆新____。", options: ["自行车", "车站", "中介"], correct: "自行车" },
+            { text: "学校里边比学校外边____。", options: ["方便", "主要", "历史"], correct: "方便" },
+            { text: "这两个地方的房子不____。", options: ["一样", "方便", "主要"], correct: "一样" },
+            { text: "主要是____不好，太吵了。", options: ["环境", "个子", "换"], correct: "环境" },
+            { text: "他是我们的____，帮我们找房子。", options: ["中介", "附近", "体育"], correct: "中介" }
+        ];
+
+        // --- VOCABULARY ENGINE ---
+        let currentCardIndex = 0;
+        function updateCard() {
+            const card = vocabulary[currentCardIndex];
+            document.getElementById('card-hz').innerText = card.hz;
+            document.getElementById('card-py').innerText = card.py;
+            document.getElementById('card-uz').innerText = card.uz;
+            document.getElementById('card-ru').innerText = card.ru;
+            document.getElementById('card-en').innerText = card.en;
+            document.getElementById('card-index').innerText = `${currentCardIndex + 1} / ${vocabulary.length}`;
+            document.getElementById('flashcard').classList.remove('flipped');
+        }
+        function nextCard() { currentCardIndex = (currentCardIndex + 1) % vocabulary.length; updateCard(); }
+        function prevCard() { currentCardIndex = (currentCardIndex - 1 + vocabulary.length) % vocabulary.length; updateCard(); }
+
+        // --- AUDIO ENGINE ---
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance();
+            msg.text = text;
+            msg.lang = 'zh-CN';
+            window.speechSynthesis.speak(msg);
+        }
+        function speakCurrent() { speak(vocabulary[currentCardIndex].hz); }
+
+        // --- TABS ENGINE ---
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn bg-white text-gray-600 hover:bg-blue-50 px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 border border-gray-200";
+            });
+            event.currentTarget.className = "nav-btn bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 shadow-md";
+            
+            if (tabId === 'vquiz') resetQuiz();
+            if (tabId === 'gquiz') resetGQuiz();
+        }
+
+        // --- VOCAB QUIZ ENGINE ---
+        let vQuizIndex = 0;
+        let vScore = 0;
+        function resetQuiz() {
+            vQuizIndex = 0;
+            vScore = 0;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            loadVQuestion();
+        }
+        function loadVQuestion() {
+            const currentV = vocabulary[vQuizIndex];
+            const options = [currentV.hz];
+            while (options.length < 4) {
+                const randomHz = vocabulary[Math.floor(Math.random() * vocabulary.length)].hz;
+                if (!options.includes(randomHz)) options.push(randomHz);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            document.getElementById('q-progress').innerText = `Savol ${vQuizIndex + 1}/15`;
+            document.getElementById('q-score').innerText = `BALL: ${vScore}`;
+            document.getElementById('q-prompt').innerText = currentV.uz;
+            
+            const optionsEl = document.getElementById('q-options');
+            optionsEl.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 bg-white border-2 border-gray-100 rounded-2xl hover:border-blue-500 font-bold text-xl chinese-text transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => checkVAnswer(opt, currentV.hz);
+                optionsEl.appendChild(btn);
+            });
+        }
+        function checkVAnswer(selected, correct) {
+            if (selected === correct) vScore++;
+            vQuizIndex++;
+            if (vQuizIndex < 15) {
+                loadVQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `Natija: ${vScore} / 15`;
+            }
+        }
+
+        // --- DIALOGUE RENDERER ---
+        function renderDialogues() {
+            const container = document.getElementById('dialogue');
+            dialogues.forEach((d, dIdx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden";
+                
+                const header = document.createElement('div');
+                header.className = "bg-blue-600 p-4 flex justify-between items-center text-white";
+                header.innerHTML = `<h3 class="font-bold text-lg">${d.title}</h3><button onclick="speakDialogue(${dIdx})" class="p-2 hover:bg-blue-500 rounded-lg"><i class="fas fa-volume-up"></i></button>`;
+                
+                const body = document.createElement('div');
+                body.className = "p-6 space-y-6";
+                d.content.forEach(line => {
+                    const row = document.createElement('div');
+                    row.className = "border-b border-gray-50 pb-4 last:border-0";
+                    row.innerHTML = `
+                        <div class="flex items-start gap-4 mb-2">
+                            <span class="font-bold text-blue-600 min-w-[60px]">${line.s}:</span>
+                            <div class="flex flex-col">
+                                <p class="text-xl font-bold text-gray-900 chinese-text cursor-pointer hover:text-blue-600" onclick="speak('${line.t}')">${line.t}</p>
+                                <p class="text-sm text-blue-500 font-medium italic">${line.p}</p>
+                            </div>
+                        </div>
+                        <div class="ml-[76px] text-xs text-gray-400 space-y-1">
+                            <p>UZ: <span class="text-gray-600">${line.uz}</span></p>
+                        </div>
+                    `;
+                    body.appendChild(row);
+                });
+                
+                card.appendChild(header);
+                card.appendChild(body);
+                container.appendChild(card);
+            });
+        }
+        function speakDialogue(idx) {
+            const fullText = dialogues[idx].content.map(l => l.t).join(', ');
+            speak(fullText);
+        }
+
+        // --- GRAMMAR QUIZ ENGINE ---
+        let gQuizIndex = 0;
+        let gScore = 0;
+        function resetGQuiz() {
+            gQuizIndex = 0;
+            gScore = 0;
+            document.getElementById('g-quiz-container').classList.remove('hidden');
+            document.getElementById('g-result').classList.add('hidden');
+            loadGQuestion();
+        }
+        function loadGQuestion() {
+            const q = grammarQuiz[gQuizIndex];
+            document.getElementById('g-progress').innerText = `Test ${gQuizIndex + 1}/15`;
+            document.getElementById('g-score-display').innerText = `BALL: ${gScore}`;
+            document.getElementById('g-prompt').innerText = q.q;
+            
+            const optionsEl = document.getElementById('g-options');
+            optionsEl.innerHTML = '';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 bg-white border border-gray-200 rounded-xl hover:bg-blue-50 text-left px-6 font-bold chinese-text transition-all";
+                btn.innerText = opt;
+                btn.onclick = () => checkGAnswer(opt, q.correct);
+                optionsEl.appendChild(btn);
+            });
+        }
+        function checkGAnswer(selected, correct) {
+            if (selected === correct) gScore++;
+            gQuizIndex++;
+            if (gQuizIndex < 15) {
+                loadGQuestion();
+            } else {
+                document.getElementById('g-quiz-container').classList.add('hidden');
+                document.getElementById('g-result').classList.remove('hidden');
+                document.getElementById('g-final-score').innerText = `Natija: ${gScore} / 15`;
+            }
+        }
+
+        // --- PRACTICE RENDERER ---
+        function renderPractice() {
+            const list = document.getElementById('practice-list');
+            fillInBlanks.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "p-5 bg-gray-50 rounded-2xl border border-gray-100 space-y-4";
+                div.innerHTML = `<p class="text-lg font-bold text-gray-800 chinese-text">${idx + 1}. ${item.text.replace('____', '<span class="text-blue-600 px-2 underline">?</span>')}</p>`;
+                
+                const btns = document.createElement('div');
+                btns.className = "flex flex-wrap gap-3";
+                item.options.forEach(opt => {
+                    const b = document.createElement('button');
+                    b.className = "px-4 py-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 text-sm font-bold transition-all";
+                    b.innerText = opt;
+                    b.onclick = (e) => {
+                        const feedback = div.querySelector('.feedback');
+                        if (opt === item.correct) {
+                            feedback.innerHTML = `<span class="text-green-600 font-bold ml-2">To'g'ri! ✅</span>`;
+                            e.target.className = "px-4 py-2 bg-green-100 border border-green-500 rounded-lg text-sm font-bold text-green-700";
+                        } else {
+                            feedback.innerHTML = `<span class="text-red-600 font-bold ml-2">Noto'g'ri ❌</span>`;
+                            e.target.className = "px-4 py-2 bg-red-100 border border-red-500 rounded-lg text-sm font-bold text-red-700";
+                        }
+                    };
+                    btns.appendChild(b);
+                });
+                
+                const fb = document.createElement('span');
+                fb.className = "feedback";
+                btns.appendChild(fb);
+                div.appendChild(btns);
+                list.appendChild(div);
+            });
+        }
+
+        // Initialize
+        window.onload = () => {
+            updateCard();
+            renderDialogues();
+            renderPractice();
+        };
+    </script>
+</body>
+</html>
